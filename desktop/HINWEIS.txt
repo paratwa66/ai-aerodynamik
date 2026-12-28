@@ -1,0 +1,20 @@
+﻿AI Aerodynamik, Beta 0.9
+
+NUR FÜR FLUGMODELLE
+Nicht für bemannte Luftfahrzeuge verwenden, auch nicht für Ultraleicht oder Eigenbau.
+
+ABSOLUTE BETA-VERSION
+Das Programm ist neu und wenig erprobt. Ergebnisse können falsch sein. Alle Werte
+sind Näherungen. Prüfe den Schwerpunkt mit einer zweiten Methode, beginne beim
+Erstflug an der vorderen Grenze des Schwerpunktbereichs und halte Abstand zu
+Menschen.
+
+KEINE GARANTIE, KEINE HAFTUNG
+Die Nutzung erfolgt auf eigenes Risiko. Es gibt keine Gewährleistung und keine
+Garantie, weder für richtige Ergebnisse noch für die Eignung zu einem bestimmten
+Zweck. Für Schäden wird nicht gehaftet, soweit das gesetzlich zulässig ist.
+
+LIZENZ
+Freie Software unter der GNU General Public License, Version 2 oder jede spätere
+Version. Quelltext: https://github.com/paratwa66/ai-aerodynamik
+Copyright 2026 Thomas Koriath (Paratwa)

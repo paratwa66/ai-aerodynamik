@@ -1,0 +1,14 @@
+{
+  "name": "ai-aerodynamik",
+  "version": "0.9.0",
+  "private": true,
+  "description": "Aerodynamik für Flugmodelle, einfach erklärt. Beta. Nur für Flugmodelle.",
+  "author": "Thomas Koriath (Paratwa)",
+  "license": "GPL-2.0-or-later",
+  "scripts": {
+    "bauen": "node quellen/bauen.mjs",
+    "pruefen": "node pruefung/pruefen.mjs",
+    "windows": "node desktop/packen.mjs"
+  },
+  "devDependencies": { "@electron/packager": "^20.3.1" }
+}
