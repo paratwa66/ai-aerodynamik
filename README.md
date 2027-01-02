@@ -66,8 +66,10 @@ Benötigt wird [Node.js](https://nodejs.org) ab Version 22.
 npm install
 npm run bauen      # baut dist/AI Aerodynamik.html
 npm run pruefen    # prüft den Rechenkern
-npm run windows    # baut die Windows-Fassung (für 0.12 noch nicht geprüft)
+npm run windows    # baut die Windows-Fassung
 ```
+
+**Windows ohne Vorkenntnisse:** oben auf „Code“, „Download ZIP“ klicken, die ZIP entpacken und `Windows-Programm bauen.bat` doppelklicken. Node.js wird dabei nur in diesen Ordner geladen. Das fertige Programm liegt danach unter `dist\AI Aerodynamik-win32-x64`.
 
 Das Installationsprogramm entsteht danach mit [NSIS](https://nsis.sourceforge.io): `makensis desktop/setup.nsi`.
 
