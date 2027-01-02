@@ -14,27 +14,24 @@
 
 ## Herunterladen
 
-Unter [Releases](https://github.com/paratwa66/ai-aerodynamik/releases) gibt es drei Fassungen:
+Unter [Releases](https://github.com/paratwa66/ai-aerodynamik/releases) liegt die Datei `AI Aerodynamik.html`. Herunterladen, doppelklicken, fertig. Sie läuft auf allen Systemen im Browser, geprüft in Chrome. Sie braucht kein Internet und sendet keine Modelldaten. Mit Internet wird nur die Schrift bei Google Fonts geladen.
 
-| Datei | Für wen |
-|---|---|
-| `AI Aerodynamik Setup 0.9.0.exe` | Windows, mit Installation und Symbol auf dem Desktop. Für die meisten die richtige Wahl. |
-| `AI Aerodynamik 0.9.0 ohne Installation.zip` | Windows, zum Entpacken und Starten |
-| `AI Aerodynamik.html` | Alle Systeme, läuft im Browser |
-
-Die Windows-Fassung braucht Windows 10 oder neuer mit 64 Bit. Alle Fassungen arbeiten ohne Internet und senden keine Daten.
-
-**Windows warnt beim ersten Start?** Das Programm ist nicht digital signiert. Bei „Der Computer wurde durch Windows geschützt“ auf „Weitere Informationen“ und dann „Trotzdem ausführen“ klicken. Lade das Programm nur von dieser Seite.
+Eine eigenständige Windows-Fassung von 0.12 gibt es noch nicht. **Bitte 0.9.0 nicht mehr benutzen:** Nurflügel aus STL-Dateien bekamen dort einen falschen Schwerpunkt, siehe [Änderungen](CHANGELOG.md).
 
 ## Was es kann
 
 - **20 Modelltypen:** Trainer, Kunstflug, 3D, Doppeldecker, Aircombat, Warbird, Impeller-Jet, die Segelflugklassen F3K bis F5J, Großsegler, Elektrosegler, Pfeil-Nurflügel, Brett und Horten. Arado Ar 234 und Me 262 sind Beispielrechnungen.
 - **Flugfälle mit Ampel:** Jeder Fall wird in Sätzen erklärt, mit Tipps zur Verbesserung.
-- **2.310 Profile:** Suche nach Namen, Favoriten, zuletzt benutzte Profile und automatische Suche nach dem besten Profil für dein Modell. Eigene DAT-Dateien gehen auch.
+- **244 Profile:** NACA, Clark Y und wenige andere alte Profile, geordnet nach Familien, mit Suche und Favoriten. Andere Profile lassen sich als DAT-Datei laden.
+- **Zwei Rechenwege:** Verfahren nach XFLR5 mit XFOIL oder der bisherige Weg mit NeuralFoil, auf Wunsch im Vergleich mit Ampel.
+- **Flügel von oben und in 3D:** wächst beim Eintippen mit, mit Maßen an jeder Trennstelle.
+- **Expertenansicht:** Auftriebsverteilung, ca entlang der Fläche, Gleitzahl, Gleitwinkel und Sinken.
 - **Kurvenkampf für Aircombat:** engster Radius, Grenze bis zum Abriss und Fahrtverlust in der Kurve.
 - **Wirbelansicht:** zeigt, wo die Fläche trägt und wie der Nachlauf aussieht.
-- **Maße aus einem 3D-Modell:** STL-Datei laden, Fläche, Leitwerk und Profil werden vermessen.
+- **Maße aus einem 3D-Modell:** STL-Datei laden, Fläche, Leitwerk und Profil werden vermessen. Ohne Leitwerk fragt das Programm, ob es ein Nurflügler ist.
 - **Vergleichsmodus:** rechnet mit denselben Annahmen wie FLZ Vortex.
+
+![Flügel von oben](docs/bilder/fluegel-oben.png)
 
 ![Kurvenkampf](docs/bilder/kurvenkampf.png)
 
@@ -44,9 +41,20 @@ Die Windows-Fassung braucht Windows 10 oder neuer mit 64 Bit. Alle Fassungen arb
 - [Wie das Programm rechnet und wie genau es ist](docs/RECHENVERFAHREN.md)
 - [Änderungen](CHANGELOG.md)
 
+## Testmodelle gesucht
+
+Das Programm ist Beta und braucht eine breite Testbasis. **Bitte schick uns deine Ergebnisse**, gute wie schlechte. Besonders helfen Modelle, die du in **FLZ Vortex** oder **XFLR5** erfolgreich gerechnet hast:
+
+- die Datei aus FLZ Vortex (`.flz`) oder XFLR5 (`.xfl`), falls vorhanden auch die STL-Datei und die Profile als `.dat`
+- Schwerpunkt, Neutralpunkt und Stabilitätsmaß aus dem anderen Programm
+- was AI Aerodynamik anzeigt, am besten mit gespeicherter Modelldatei (`.json`), dazu Fassung, Modelltyp und Rechenweg
+- der erflogene Schwerpunkt, wenn das Modell schon fliegt
+
+Bitte unter [Issues](https://github.com/paratwa66/ai-aerodynamik/issues) mit der Vorlage „Testmodell“ einstellen. GitHub nimmt manche Dateiarten nur als ZIP an. Was du dort hochlädst, ist öffentlich. Schick deshalb nur Modelle und Profile, die du weitergeben darfst.
+
 ## Fehler melden
 
-Bitte unter [Issues](https://github.com/paratwa66/ai-aerodynamik/issues) melden. Am meisten hilft die gespeicherte Modelldatei (`.json`) und was du erwartet hättest. Rückmeldungen vom Erstflug sind besonders wertvoll: gerechneter und erflogener Schwerpunkt.
+Auch Fehler bitte unter [Issues](https://github.com/paratwa66/ai-aerodynamik/issues) melden. Am meisten hilft die gespeicherte Modelldatei (`.json`) und was du erwartet hättest.
 
 ## Selbst bauen
 
@@ -56,20 +64,20 @@ Benötigt wird [Node.js](https://nodejs.org) ab Version 22.
 npm install
 npm run bauen      # baut dist/AI Aerodynamik.html
 npm run pruefen    # prüft den Rechenkern
-npm run windows    # baut die Windows-Fassung
+npm run windows    # baut die Windows-Fassung (für 0.12 noch nicht geprüft)
 ```
 
 Das Installationsprogramm entsteht danach mit [NSIS](https://nsis.sourceforge.io): `makensis desktop/setup.nsi`.
 
 | Ordner | Inhalt |
 |---|---|
-| `quellen` | Oberfläche (`kopf.html`, `app.js`), Wirbelgitter (`engine.js`), Profilrechnung (`polar.js`), Modelltypen (`model.js`) |
+| `quellen` | Oberfläche (`kopf.html`, `app.js`), XFOIL als WebAssembly (`xfoil.js`), Wirbelgitter (`engine.js`), Profilrechnung (`polar.js`), Modelltypen (`model.js`) |
 | `desktop` | Windows-Fenster und Installation |
-| `werkzeuge` | erzeugt die Profildatenbank aus den Ausgangsdaten |
+| `werkzeuge` | Ausgangsdaten: Profilpunkte und Netzgewichte |
 | `pruefung` | automatische Prüfung |
 
 ## Lizenz und Dank
 
 Copyright 2026 Thomas Koriath (Paratwa). Freie Software unter der [GNU General Public License](LICENSE), Version 2 oder jede spätere Version. Der Code wurde mit der KI Claude geschrieben.
 
-Dank an John Garnham und Francisco Arzu für die Profilsammlung, an Peter Sharpe für NeuralFoil und an Frank Ranis, dessen FLZ Vortex den Vergleich möglich gemacht hat. Einzelheiten stehen in [HERKUNFT.md](HERKUNFT.md).
+Dank an John Garnham und Francisco Arzu für die Profilsammlung, an Mark Drela und Harold Youngren für XFOIL, an André Deperrois für XFLR5, an Peter Sharpe für NeuralFoil und an Frank Ranis, dessen FLZ Vortex den Vergleich möglich gemacht hat. Einzelheiten stehen in [HERKUNFT.md](HERKUNFT.md).

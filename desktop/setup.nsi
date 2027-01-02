@@ -1,7 +1,7 @@
-﻿; Installationsprogramm für Windows. Aufruf aus dem Projektordner: makensis desktop/setup.nsi (vorher npm run windows)
+; Installationsprogramm für Windows. Aufruf aus dem Projektordner: makensis desktop/setup.nsi (vorher npm run windows)
 Unicode true
 !define NAME "AI Aerodynamik"
-!define VER "0.9.0"
+!define VER "0.12.0"
 !define REG "Software\Microsoft\Windows\CurrentVersion\Uninstall\AIAerodynamik"
 !include "MUI2.nsh"
 !include "x64.nsh"
@@ -12,7 +12,7 @@ InstallDir "$LOCALAPPDATA\Programs\AI Aerodynamik"
 InstallDirRegKey HKCU "${REG}" "InstallLocation"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
-VIProductVersion "0.9.0.0"
+VIProductVersion "0.12.0.0"
 VIAddVersionKey /LANG=1031 "ProductName" "${NAME}"
 VIAddVersionKey /LANG=1031 "FileDescription" "${NAME} Installation"
 VIAddVersionKey /LANG=1031 "FileVersion" "${VER}"

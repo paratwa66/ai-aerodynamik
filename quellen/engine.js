@@ -39,6 +39,15 @@ function lerpSec(secs, y) {
   return o;
 }
 
+// Mischt zwei Profile (Übergang zwischen zwei Rippen): alle Beiwerte linear über die Spannweite
+function mischeProfil(a, b, t) {
+  if (a === b || t <= 0) return a; if (t >= 1) return b;
+  const m = (x, y) => x + (y - x) * t, r = (x, y) => x.map((v, i) => Array.isArray(v) ? r(v, y[i]) : m(v, y[i])), o = { n: `Übergang ${a.n.split(',')[0]} zu ${b.n.split(',')[0]}` };
+  for (const k of ['a0', 'cm', 'd', 'w', 'xd', 'weich', 'v']) o[k] = m(a[k], b[k]); for (const k of ['k', 'cms', 'clm', 'cd']) if (a[k] && b[k]) o[k] = r(Array.from(a[k]), Array.from(b[k])); return o;
+}
+function profilBei(L, y) { // L: [{y, p}] von innen nach außen
+  if (y <= L[0].y) return L[0].p; for (let i = 0; i < L.length - 1; i++) if (y <= L[i + 1].y) return mischeProfil(L[i].p, L[i + 1].p, (y - L[i].y) / (L[i + 1].y - L[i].y)); return L.at(-1).p;
+}
 // surfaces: [{name, secs:[{y,x,z,c,inc}], prof, ns, nc, flap:{a,b,E}}] – halbe Spannweite, wird gespiegelt
 function baueGitter(surfaces) {
   const P = [], strips = [];
@@ -47,8 +56,8 @@ function baueGitter(surfaces) {
     const ymax = s.secs[s.secs.length - 1].y, y0 = s.secs[0].y;
     let ys = [];
     for (let i = 0; i <= s.ns; i++) { const t = i / s.ns; ys.push(y0 + (ymax - y0) * (.45 * t + .55 * Math.sin(t * Math.PI / 2))); }
-    const fest = s.secs.map(q => q.y); for (const q of [s.flap, s.el]) if (q) fest.push(q.a * ymax, q.b * ymax);
-    fest.forEach(f => { let k = 0; ys.forEach((y, i) => { if (Math.abs(y - f) < Math.abs(ys[k] - f)) k = i; }); if (k > 0 && k < ys.length - 1) ys[k] = f; });
+    const fest = s.secs.filter(q => !q.bogen).map(q => q.y), belegt = new Set(); for (const q of [s.flap, s.el]) if (q) fest.push(q.a * ymax, q.b * ymax);
+    fest.forEach(f => { let k = 0; ys.forEach((y, i) => { if (Math.abs(y - f) < Math.abs(ys[k] - f)) k = i; }); if (belegt.has(k) && Math.abs(ys[k] - f) > 1e-6) ys.push(f); else if (k > 0 && k < ys.length - 1) { ys[k] = f; belegt.add(k); } });
     ys.sort((a, b) => a - b); ys = ys.filter((y, i) => !i || y - ys[i - 1] > 1e-6);
     const paare = ys.slice(1).map((y, i) => [lerpSec(s.secs, ys[i]), lerpSec(s.secs, y), lerpSec(s.secs, (ys[i] + y) / 2), false]);
     if (s.wl) { const [u, o] = s.wl, mix = t => { const q = {}; for (const k of ['y', 'x', 'z', 'c', 'inc']) q[k] = u[k] + (o[k] - u[k]) * t; return q; }; for (let i = 0; i < 6; i++) paare.push([mix(i / 6), mix((i + 1) / 6), mix((i + .5) / 6), true]); } // Winglet am Randbogen
@@ -57,7 +66,7 @@ function baueGitter(surfaces) {
       const st = { si, y: M.y, x: M.x, z: M.z, c: M.c, inc: M.inc, dy, ds, n, A, B, p0: P.length, nc: s.nc, flap: !!(!wl && s.flap && M.y > s.flap.a * ymax && M.y < s.flap.b * ymax), el: !!(!wl && s.el && M.y > s.el.a * ymax && M.y < s.el.b * ymax), eta: M.y / ymax, wl };
       for (let j = 0; j < s.nc; j++) {
         const f = (j + .25) / s.nc, g = (j + .75) / s.nc;
-        P.push({ st: strips.length, a: [A.x + f * A.c, A.y, A.z], b: [B.x + f * B.c, B.y, B.z], q: [M.x + g * M.c, M.y, M.z], xb: M.x + f * M.c, n });
+        P.push({ xr: g, st: strips.length, a: [A.x + f * A.c, A.y, A.z], b: [B.x + f * B.c, B.y, B.z], q: [M.x + g * M.c, M.y, M.z], xb: M.x + f * M.c, n });
       }
       strips.push(st);
     }
@@ -95,7 +104,7 @@ function loeseVLM(surfaces, bRef, spiegel = 1) { // spiegel -1: gegensinnige Las
   }
   const solve = lu(A, n);
   const fall = f => { // f(strip) = örtlicher Anstellwinkel in rad
-    const x = solve(P.map(p => -f(strips[p.st]) * p.n[2]));
+    const x = solve(P.map(p => -f(strips[p.st], p) * p.n[2]));
     return strips.map(s => { let g = 0, gx = 0; for (let j = 0; j < s.nc; j++) { g += x[s.p0 + j]; gx += x[s.p0 + j] * P[s.p0 + j].xb; } return { g, gx }; });
   };
   return { strips, fall, core };
@@ -130,7 +139,7 @@ function kf(p) { p = Math.min(Math.max(p * 10 - 1, 0), 5.999); const i = Math.fl
 function baueFlugzeug(d) {
   const surf = [];
   const w = d.wing;
-  surf.push({ name: 'Fläche', secs: w.secs, prof: d.prof, ns: d.tail ? 22 : 30, nc: 5, flap: w.flap, el: d.elevon, wl: d.winglet });
+  surf.push({ name: 'Fläche', secs: w.secs, prof: d.prof, ns: (d.tail ? 22 : 30) + Math.max(0, (d.profs || []).length > 3 || w.secs.filter(q => !q.bogen).length > 3 && !(d.tail == null && w.secs.length === 15) ? 6 : 0), nc: KERN === 'x' ? 8 : 5, flap: w.flap, el: d.elevon, wl: d.winglet });
   if (d.wing2) surf.push({ name: 'Untere Fläche', secs: d.wing2.secs, prof: d.prof, ns: 18, nc: 5 });
   const ti = surf.length;
   if (d.tail) surf.push({ name: 'Höhenleitwerk', secs: d.tail.secs, prof: PROFILE.sym9, ns: 10, nc: 4, tail: true });
@@ -138,10 +147,10 @@ function baueFlugzeug(d) {
   let Sw = 0, c2 = 0, xq = 0, St = 0, xt = 0;
   S.forEach(s => { const A = 2 * s.c * s.dy; if (s.si < ti) { Sw += A; c2 += A * s.c; xq += A * (s.x + .25 * s.c); } else { St += A; xt += A * (s.x + .25 * s.c); } });
   const mac = c2 / Sw, xq4 = xq / Sw, xle = xq4 - .25 * mac, eta = d.tail ? d.tail.eta : 1, nur = !d.tail;
-  const a0 = d.prof.a0 * RAD, isW = s => s.si < ti;
+  const isW = s => s.si < ti; S.forEach(s => { s.p = isW(s) ? profilBei(d.profs, s.eta * d.b / 2) : PROFILE.sym9; });
   const F = {
     a: V.fall(() => 1),
-    o: V.fall(s => s.wl ? 0 : isW(s) ? s.inc - a0 : s.inc),
+    o: V.fall((s, p) => s.wl ? 0 : KERN === 'x' ? s.inc - steigung(isW(s) ? s.p.k : PROFILE.sym9.k, p.xr) : isW(s) ? s.inc - s.p.a0 * RAD : s.inc),
     h: V.fall(s => (nur ? s.el : !isW(s)) ? 1 : 0),
     k: V.fall(s => s.flap ? 1 : 0)
   };
@@ -152,10 +161,10 @@ function baueFlugzeug(d) {
     S.forEach((s, i) => { if (nurW && !isW(s)) return; const q = isW(s) ? 1 : eta; L += 4 * f[i].g * s.dy * q; M -= 4 * f[i].gx * s.dy * q; });
     return { L: L / Sw, M: M / (Sw * mac) };
   };
-  const cmP = d.prof.cms && d.vr ? ipRe(d.prof.cms, d.vr * mac / NU) : d.prof.cm; // Profilmoment bei der Re-Zahl des Reiseflugs
+  const cmP = p => p.cms && d.vr ? ipRe(p.cms, d.vr * mac / NU) : p.cm; // Profilmoment bei der Re-Zahl des Reiseflugs
   let cm0 = 0, cmk = 0, cmh = 0;
-  S.forEach(s => { if (isW(s)) { cm0 += 2 * cmP * s.c * s.c * s.dy; if (s.flap) cmk += 2 * cmF * s.c * s.c * s.dy; if (nur && s.el) cmh += 2 * klappenCm(d.elevon.E) * (d.flz ? 1 : .8) * s.c * s.c * s.dy; } });
-  cm0 /= Sw * mac; cmk /= Sw * mac; cmh /= Sw * mac;
+  S.forEach(s => { if (isW(s)) { cm0 += 2 * cmP(s.p) * s.c * s.c * s.dy; if (s.flap) cmk += 2 * cmF * s.c * s.c * s.dy; if (nur && s.el) cmh += 2 * klappenCm(d.elevon.E) * (d.flz ? 1 : .8) * s.c * s.c * s.dy; } });
+  if (KERN === 'x') cm0 = 0; /* Moment der Wölbung steckt bereits in der Lastverteilung */ cm0 /= Sw * mac; cmk /= Sw * mac; cmh /= Sw * mac;
   const C = { a: sum(F.a), o: sum(F.o), h: sum(F.h), k: sum(F.k) };
   const npVLM = -C.a.M / C.a.L * mac, npFl = (() => { const q = sum(F.a, true); return -q.M / q.L * mac; })();
   // Rumpf und Gondeln wirken destabilisierend
@@ -183,7 +192,7 @@ function baueFlugzeug(d) {
       const v = Math.sqrt(2 * last / (RHO * Sw * CL)); let best = 9, q0 = 9; const Q = [], deN = A.de + (B.de - A.de) * CL;
       S.forEach((s, i) => {
         if (!isW(s) || s.wl) return;
-        const m = ipRe(d.prof.clm, v * s.c / NU) + (s.flap ? dclm(kl) : 0) + .6 * dEl(s, deN), st = B.cl[i] - A.cl[i];
+        const m = ipRe(s.p.clm, v * s.c / NU) + (s.flap ? dclm(kl) : 0) + .6 * dEl(s, deN), st = B.cl[i] - A.cl[i];
         if (st > 0) { const q = (m - A.cl[i]) / st; Q.push([q, s.c * s.dy]); if (q < q0) { q0 = q; wo = i; } }
       });
       // Abriss gilt als erreicht, wenn 12 % der Fläche ihr Profilmaximum überschritten haben
@@ -191,13 +200,13 @@ function baueFlugzeug(d) {
       CL = .5 * CL + .5 * Math.max(.2, best);
     }
     const v = Math.sqrt(2 * last / (RHO * Sw * CL));
-    return { CL, v, wo: S[wo].y / (S[wo].si ? d.wing2.secs.at(-1).y : d.b / 2), unten: S[wo].si > 0, grenze: S.map(s => isW(s) ? ipRe(d.prof.clm, v * s.c / NU) + (s.flap ? dclm(kl) : 0) + .6 * dEl(s, A.de + (B.de - A.de) * CL) : null) };
+    return { CL, v, wo: S[wo].y / (S[wo].si ? d.wing2.secs.at(-1).y : d.b / 2), unten: S[wo].si > 0, grenze: S.map(s => isW(s) ? ipRe(s.p.clm, v * s.c / NU) + (s.flap ? dclm(kl) : 0) + .6 * dEl(s, A.de + (B.de - A.de) * CL) : null) };
   }
   function widerstand(v, last, kl = 0, fw = d.fahrwerk) {
     const q = .5 * RHO * v * v, T = trimm(last / (q * Sw), kl);
     const cdi = 2 * trefftz(S, T.g, V.core) / Sw; let cdp = 0, cdh = 0;
     S.forEach((s, i) => {
-      const p = isW(s) ? d.prof : PROFILE.sym9, re = v * s.c / NU, dk = s.flap && kl ? 2 * Math.PI * tauF * klappenEta(kl) * kl * RAD : dEl(s, T.de);
+      const p = s.p, re = v * s.c / NU, dk = s.flap && kl ? 2 * Math.PI * tauF * klappenEta(kl) * kl * RAD : dEl(s, T.de);
       const c = cdProfil(p, T.cl[i] - dk, re) * 2 * s.c * s.dy / Sw;
       if (isW(s)) cdp += c; else cdh += c;
     });
@@ -229,13 +238,14 @@ function baueFlugzeug(d) {
   }
   // Schränkung (Außenwert und Verlauf y^n), mit der die Auftriebsverteilung am besten zu (1-y²)^(e/2) passt
   function glockenSchraenkung(CL, e = 3) {
-    const nul = V.fall(s => s.wl ? 0 : d.wing.secs[0].inc - a0), A = F.a, z = S.map(s => (1 - s.eta ** 2) ** (e / 2)), I = v => S.reduce((q, s, i) => q + 4 * v[i] * s.dy, 0) / Sw, ziel = z.map(v => v * CL / I(z)), la = I(A.map(q => q.g)); let best = null;
+    const nul = V.fall(s => s.wl ? 0 : d.wing.secs[0].inc - s.p.a0 * RAD), A = F.a, z = S.map(s => (1 - s.eta ** 2) ** (e / 2)), I = v => S.reduce((q, s, i) => q + 4 * v[i] * s.dy, 0) / Sw, ziel = z.map(v => v * CL / I(z)), la = I(A.map(q => q.g)); let best = null;
     for (let n = 1; n <= 5.01; n += .25) { const p = V.fall(s => s.wl ? 0 : s.eta ** n).map(q => q.g), lp = I(p), b = A.map((q, i) => nul[i].g + q.g * (CL - I(nul.map(q => q.g))) / la), r = p.map((q, i) => q - A[i].g * lp / la); let x = 0, y = 0; S.forEach((s, i) => { x += r[i] * (ziel[i] - b[i]) * s.dy; y += r[i] * r[i] * s.dy; }); const t = x / y, f = Math.sqrt(S.reduce((q, s, i) => q + (b[i] + t * r[i] - ziel[i]) ** 2 * s.dy, 0) / S.reduce((q, s, i) => q + ziel[i] ** 2 * s.dy, 0)); if (!best || f < best.f) best = { n, t: t / RAD, f }; }
     return best;
   }
   function glocke(T, e = 3) { const z = S.map(s => (1 - s.eta ** 2) ** (e / 2)), I = v => S.reduce((q, s, i) => q + v[i] * s.dy, 0), k = I(T.g) / I(z), ziel = z.map(v => v * k); return { ziel, f: Math.sqrt(S.reduce((q, s, i) => q + (T.g[i] - ziel[i]) ** 2 * s.dy, 0) / S.reduce((q, s, i) => q + ziel[i] ** 2 * s.dy, 0)) }; }
   // Biegemoment an der Wurzel (eine Hälfte, obere/Hauptfläche) bei Last n·G
   function biegung(v, last) { const T = trimm(last / (.5 * RHO * v * v * Sw)); let M = 0; S.forEach((s, i) => { if (s.si === 0) M += RHO * v * v * T.g[i] * s.dy * s.y; }); return M; }
-  return { cm0Profil: cmP, S, ti, Sw, St, mac, xle, np, npVLM, npFl, cg, cmaR, CLa: C.a.L, trimm, clmax, widerstand, schub, gas, biegung, nachlauf, V, AR: d.b * d.b / (d.wing2 ? Sw / 2 : Sw), nur, gieren, glocke, glockenSchraenkung, Vh: nur ? null : St * (xt / St - xq4) / (Sw * mac), stab: (np - cg) / mac, W: d.m * G, d };
+  return { S, ti, Sw, St, mac, xle, np, npVLM, npFl, cg, cmaR, CLa: C.a.L, trimm, clmax, widerstand, schub, gas, biegung, nachlauf, V, AR: d.b * d.b / (d.wing2 ? Sw / 2 : Sw), nur, gieren, glocke, glockenSchraenkung, Vh: nur ? null : St * (xt / St - xq4) / (Sw * mac), stab: (np - cg) / mac, W: d.m * G, d };
 }
+
 

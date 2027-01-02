@@ -1,4 +1,4 @@
-﻿AI Aerodynamik, Beta 0.9
+﻿AI Aerodynamik, Beta 0.12
 
 NUR FÜR FLUGMODELLE
 Nicht für bemannte Luftfahrzeuge verwenden, auch nicht für Ultraleicht oder Eigenbau.

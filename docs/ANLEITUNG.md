@@ -16,7 +16,7 @@ Die Ampel zeigt: grün in Ordnung, gelb grenzwertig, rot kritisch.
 
 ![Profilsuche](bilder/profilsuche.png)
 
-- **Suchen:** Namen ins Suchfeld tippen. „RG“ zeigt alle Profile, deren Name mit RG beginnt. „MH 45“ und „mh45“ finden dasselbe. Vierstellige NACA-Nummern wie „2412“ werden nach Formel gerechnet.
+- **Suchen:** Namen ins Suchfeld tippen. Groß- und Kleinschreibung und Leerzeichen sind egal. Vierstellige NACA-Nummern wie „2412“ werden nach Formel gerechnet.
 - **Favoriten:** Mit dem Stern merkst du dir das aktuelle Profil. Favoriten stehen ganz oben in der Liste und gelten für alle Modelle.
 - **Zuletzt benutzt:** Die letzten zehn Profile merkt sich das Programm von selbst.
 - **Eigenes Profil:** unter „Tragfläche“ eine DAT-Datei laden.
@@ -49,7 +49,13 @@ Sie sind in Erprobung. Der Schwerpunktbereich ist brauchbar, die Ruderstellung i
 
 ## Maße aus einem 3D-Modell
 
-„3D-Modell aus SolidCraft“ liest eine STL-Datei. Sie muss das ganze Flugzeug enthalten, Maße in Millimetern. Das Programm vermisst Fläche, Leitwerk und Profil und zeigt die Werte zur Kontrolle an, bevor es sie übernimmt.
+„3D-Modell aus SolidCraft“ liest eine STL-Datei. Sie muss das ganze Flugzeug enthalten, Maße in Millimetern. Das Programm vermisst Fläche, Leitwerk und Profil und zeigt die Werte zur Kontrolle an, bevor es sie übernimmt. Findet es kein Höhenleitwerk, fragt es, ob das Modell ein Nurflügler ist.
+
+## Flügel beim Eintippen sehen
+
+![Flügel von oben](bilder/fluegel-oben.png)
+
+Sobald du unter „Tragfläche“ etwas eingibst, erscheint der Flügel von oben mit Maßen. Die bearbeitete Stelle ist orange. Daneben gibt es „Flügel in 3D“ und „Ganzes Modell“.
 
 ## Mit FLZ Vortex vergleichen
 

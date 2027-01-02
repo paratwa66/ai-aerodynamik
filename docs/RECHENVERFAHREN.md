@@ -3,7 +3,7 @@
 ## Verfahren
 
 - **Fläche und Leitwerk:** Wirbelgitter mit Hufeisenwirbeln. Der induzierte Widerstand wird weit hinter dem Modell bestimmt (Trefftz-Ebene).
-- **Profil:** Auftrieb, Widerstand und Moment aus NeuralFoil, abhängig von der Re-Zahl.
+- **Profil:** Auftrieb, Widerstand und Moment aus XFOIL (Rechenweg XFLR5) oder NeuralFoil (bisheriger Rechenweg), abhängig von der Re-Zahl.
 - **Abriss:** Die Fläche gilt als abgerissen, wenn ein zusammenhängender Teil von etwa 12 % den Höchstauftrieb des Profils überschreitet.
 - **Rumpf und Gondeln:** Näherungsformeln für Neutralpunkt und Reibung.
 - **Leitwerk:** 90 % Wirkung (T-Leitwerk 97 %), Ruder um 20 % abgemindert.
@@ -11,7 +11,7 @@
 
 ## Vergleich mit gespeicherten FLZ-Vortex-Ergebnissen
 
-Gerechnet im Vergleichsmodus, also ohne Rumpf und mit voller Leitwerkswirkung.
+Stand 0.9.0, bisheriger Rechenweg. Gerechnet im Vergleichsmodus, also ohne Rumpf und mit voller Leitwerkswirkung.
 
 | Modell | Anstellwinkel | Neutralpunkt |
 |---|---|---|
@@ -30,5 +30,4 @@ Größer sind die Abweichungen beim Schwerpunkt für den Flug ohne Ruderausschla
 - Festigkeit und Flattern
 - Schubachse, Propellerstrahl und Drehmoment
 - Baufehler, verzogene Flächen und Böen
-- unterschiedliche Profile innen und außen: Gerechnet wird mit einem Profil über die ganze Fläche
 - ob das Höhenruder für sehr enge Kurven reicht

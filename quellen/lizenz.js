@@ -1,3 +1,8 @@
+/* Diese Experimentalfassung enthält XFOIL (Mark Drela, MIT) in der C++-Fassung aus XFLR5 6.09
+   (Copyright André Deperrois), nach WebAssembly übersetzt, und folgt beim Wirbelgitter dem Verfahren von XFLR5.
+   XFLR5 und XFOIL stehen unter der GNU General Public License, Version 2 oder später.
+   Diese Fassung darf deshalb nur unter der GPL weitergegeben werden. Ohne jede Gewährleistung.
+   Quellcode: XFLR5 auf SourceForge (xflr5); Anbindung: Datei wasm.cpp im Quellpaket zu dieser Fassung. */
 /* NeuralFoil
 MIT License
 
@@ -22,3 +27,4 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 */
+
