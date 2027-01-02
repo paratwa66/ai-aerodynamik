@@ -14,7 +14,9 @@
 
 ## Herunterladen
 
-Unter [Releases](https://github.com/paratwa66/ai-aerodynamik/releases) liegt die Datei `AI Aerodynamik.html`. Herunterladen, doppelklicken, fertig. Sie läuft auf allen Systemen im Browser, geprüft in Chrome. Sie braucht kein Internet und sendet keine Modelldaten. Mit Internet wird nur die Schrift bei Google Fonts geladen.
+**[AI Aerodynamik 0.12 Beta herunterladen](https://github.com/paratwa66/ai-aerodynamik/blob/main/programm/AI%20Aerodynamik.html)**
+
+Auf der Seite, die sich öffnet, rechts oben auf das Symbol mit dem Pfeil nach unten klicken („Download raw file“). Die gespeicherte Datei doppelklicken, fertig. Sie läuft auf allen Systemen im Browser, geprüft in Chrome. Sie braucht kein Internet und sendet keine Modelldaten. Mit Internet wird nur die Schrift bei Google Fonts geladen.
 
 Eine eigenständige Windows-Fassung von 0.12 gibt es noch nicht. **Bitte 0.9.0 nicht mehr benutzen:** Nurflügel aus STL-Dateien bekamen dort einen falschen Schwerpunkt, siehe [Änderungen](CHANGELOG.md).
 
@@ -72,6 +74,7 @@ Das Installationsprogramm entsteht danach mit [NSIS](https://nsis.sourceforge.io
 | Ordner | Inhalt |
 |---|---|
 | `quellen` | Oberfläche (`kopf.html`, `app.js`), XFOIL als WebAssembly (`xfoil.js`), Wirbelgitter (`engine.js`), Profilrechnung (`polar.js`), Modelltypen (`model.js`) |
+| `programm` | das fertige Programm zum Herunterladen |
 | `desktop` | Windows-Fenster und Installation |
 | `werkzeuge` | Ausgangsdaten: Profilpunkte und Netzgewichte |
 | `pruefung` | automatische Prüfung |
